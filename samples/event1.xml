@@ -1,0 +1,43 @@
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Microsoft-Windows-Sysmon" Guid="{5770385F-C22A-43E0-BF4C-06F5698FFBD9}"/>
+    <EventID>1</EventID>
+    <Version>5</Version>
+    <Level>4</Level>
+    <Task>1</Task>
+    <Opcode>0</Opcode>
+    <Keywords>0x8000000000000000</Keywords>
+    <TimeCreated SystemTime="2026-12-28T10:05:11.203417600Z"/>
+    <EventRecordID>20411</EventRecordID>
+    <Correlation/>
+    <Execution ProcessID="3940" ThreadID="5112"/>
+    <Channel>Microsoft-Windows-Sysmon/Operational</Channel>
+    <Computer>WORKSTATION-01</Computer>
+    <Security UserID="S-1-5-21-1004336348-1177238915-682003330-1001"/>
+  </System>
+  <EventData>
+    <Data Name="RuleName">-</Data>
+    <Data Name="UtcTime">2026-12-28 10:05:11.203</Data>
+    <Data Name="ProcessGuid">{a1f0c2d4-3e5b-6172-8c9d-0e1f2a3b4c5d}</Data>
+    <Data Name="ProcessId">6148</Data>
+    <Data Name="Image">C:\Windows\System32\whoami.exe</Data>
+    <Data Name="FileVersion">10.0.19041.1 (WinBuild.160101.0800)</Data>
+    <Data Name="Description">whoami - displays user, group, and privilege information</Data>
+    <Data Name="Product">Microsoft® Windows® Operating System</Data>
+    <Data Name="Company">Microsoft Corporation</Data>
+    <Data Name="OriginalFileName">whoami.exe</Data>
+    <Data Name="CommandLine">whoami /all</Data>
+    <Data Name="CurrentDirectory">C:\Users\jdoe\</Data>
+    <Data Name="User">CONTOSO\jdoe</Data>
+    <Data Name="LogonGuid">{a1f0c2d4-1b2c-3d4e-0000-00000034c1e5}</Data>
+    <Data Name="LogonId">0x34c1e5</Data>
+    <Data Name="TerminalSessionId">1</Data>
+    <Data Name="IntegrityLevel">Medium</Data>
+    <Data Name="Hashes">MD5=B946E597754AEA99D775A4C7557BFAD0,SHA256=FECC438F179A6325F0F24A9F9E0FAA64DE8A78D11724D9C588D01706F78C4A17</Data>
+    <Data Name="ParentProcessGuid">{a1f0c2d4-2f3a-6170-9b8c-7d6e5f4a3b2c}</Data>
+    <Data Name="ParentProcessId">4312</Data>
+    <Data Name="ParentImage">C:\Windows\System32\cmd.exe</Data>
+    <Data Name="ParentCommandLine">C:\Windows\system32\cmd.exe</Data>
+    <Data Name="ParentUser">CONTOSO\jdoe</Data>
+  </EventData>
+</Event>
