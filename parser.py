@@ -2,7 +2,7 @@
 
 Usage: python parser.py <path-to-sysmon-xml> [--image TEXT] [--user NAME]
                         [--integrity {System,High,Medium,Low,Untrusted}]
-                        [--cmdline TEXT ...]
+                        [--cmdline TEXT ...] [--format {json,jsonl,csv}]
 
 Accepts a single <Event> document or an <Events> wrapper containing several
 <Event> elements, with or without the Windows event namespace.
@@ -14,11 +14,13 @@ Filters are combined with AND. --image matches the file name of Image
 any of the given texts is found. For a text that starts with '-', use the
 --cmdline=TEXT form, because argparse otherwise reads it as an option.
 
-Prints a JSON object when there is one matching event, or a JSON array when
-there are zero or several.
+--format selects the output: json (default) prints one JSON array of matching
+events; jsonl prints one JSON object per line; csv prints a header row and one
+row per event.
 """
 
 import argparse
+import csv
 import json
 import ntpath
 import sys
@@ -35,7 +37,10 @@ EVENT_DATA_FIELDS = [
     "Hashes",
 ]
 
+OUTPUT_FIELDS = ["EventID", "Computer"] + EVENT_DATA_FIELDS
+
 INTEGRITY_LEVELS = ["System", "High", "Medium", "Low", "Untrusted"]
+OUTPUT_FORMATS = ["json", "jsonl", "csv"]
 
 
 def parse_event(event):
@@ -151,7 +156,30 @@ def build_arg_parser():
         "repeat to match any of several texts. If TEXT starts with '-', write "
         "--cmdline=TEXT (e.g. --cmdline=-enc)",
     )
+    parser.add_argument(
+        "--format",
+        choices=OUTPUT_FORMATS,
+        default="json",
+        help="output format: json (array, default), jsonl (one object per line), "
+        "or csv (header row plus one row per event)",
+    )
     return parser
+
+
+def write_output(records, fmt, out):
+    """Write matching records to out in the requested format."""
+    if fmt == "json":
+        json.dump(records, out, indent=2)
+        out.write("\n")
+    elif fmt == "jsonl":
+        for record in records:
+            out.write(json.dumps(record) + "\n")
+    elif fmt == "csv":
+        writer = csv.DictWriter(out, fieldnames=OUTPUT_FIELDS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(records)
+    else:
+        raise ValueError(f"unknown format: {fmt}")
 
 
 def main(argv):
@@ -170,8 +198,7 @@ def main(argv):
         integrity=args.integrity,
         cmdlines=args.cmdline,
     )
-    output = records[0] if len(records) == 1 else records
-    print(json.dumps(output, indent=2))
+    write_output(records, args.format, sys.stdout)
     return 0
 
 

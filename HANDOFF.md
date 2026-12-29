@@ -24,7 +24,7 @@ Supporting files:
 Requires Python 3. No third-party packages.
 
 ```
-python parser.py <path-to-sysmon-xml> [--image TEXT] [--user NAME] [--integrity LEVEL] [--cmdline TEXT ...]
+python parser.py <path-to-sysmon-xml> [--image TEXT] [--user NAME] [--integrity LEVEL] [--cmdline TEXT ...] [--format {json,jsonl,csv}]
 ```
 
 Examples:
@@ -36,6 +36,8 @@ python parser.py samples/multi_events.xml --user "CONTOSO\asmith"
 python parser.py samples/multi_events.xml --integrity Medium
 python parser.py samples/multi_events.xml --cmdline=-enc
 python parser.py samples/multi_events.xml --cmdline encoded --cmdline=-enc
+python parser.py samples/multi_events.xml --format jsonl
+python parser.py samples/multi_events.xml --format csv > events.csv
 ```
 
 Filters:
@@ -44,7 +46,10 @@ Filters:
 - `--integrity LEVEL`: exact match on `System`, `High`, `Medium`, `Low` or `Untrusted`, in any case.
 - `--cmdline TEXT`: `CommandLine` contains TEXT, case-insensitive. Repeatable; any match counts.
 
-Output: JSON to stdout. One matching event prints an object. Zero or several print an array, so `[]` means no match.
+Output format (`--format`, default `json`):
+- `json`: one JSON array of matching events. No match prints `[]`.
+- `jsonl`: one JSON object per line, for streaming or piping. No match prints nothing.
+- `csv`: a header row, then one row per event. No match prints the header only.
 
 Exit codes: 0 on success, 1 for a missing file, parse error or unknown root element, 2 for bad arguments.
 
@@ -63,7 +68,8 @@ Exit codes: 0 on success, 1 for a missing file, parse error or unknown root elem
 - **Root detection, not a guess.** `<Event>` is a single event, `<Events>` is a wrapper, and any other root is an error. An error is clearer than returning nothing.
 - **Fields read by `Name` attribute, not position.** Sysmon versions add and reorder `Data` elements, so position would silently break.
 - **Missing fields are `null`.** A partial event still produces output, and filters skip it safely.
-- **Object for one result, array otherwise.** This follows CLAUDE.md. Consumers can rely on `[]` meaning no match.
+- **JSON default is always an array.** The `--format json` default prints an array even for one event, so consumers always parse the same shape. This replaced an earlier rule that printed a bare object for one match.
+- **Three formats, with `jsonl` for streaming.** `json` suits a single document, `jsonl` suits line-by-line tools, and `csv` suits spreadsheets. CSV uses the `csv` module, so commas and quotes in command lines are escaped.
 - **Filters combine with AND, values within `--cmdline` combine with OR.** This is the natural reading of "match these conditions" and of "match either of these texts".
 - **`--image` matches the file name, not the full path.** `--image powershell` should find PowerShell regardless of directory. A full-path match would also hit directory names such as `Windows`.
 - **`--user` is an exact match.** The domain prefix is included because `CONTOSO\jdoe` and `jdoe` on another domain are different accounts.
