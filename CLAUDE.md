@@ -19,7 +19,7 @@ Filters (all optional, combined with AND):
 - `--image TEXT`: `Image` file name contains TEXT, case-insensitive. Matches the file name, not the directory path.
 - `--user NAME`: `User` equals NAME, case-insensitive, including the domain prefix (e.g. `CONTOSO\jdoe`).
 - `--integrity LEVEL`: `IntegrityLevel` equals LEVEL. Accepts `System`, `High`, `Medium`, `Low` or `Untrusted`, in any letter case.
-- `--cmdline TEXT`: `CommandLine` contains TEXT, case-insensitive. Repeat the flag to match any of several texts (e.g. `--cmdline encoded --cmdline -enc`). For a TEXT that starts with `-`, write `--cmdline=-enc`; argparse otherwise treats it as an option and exits with code 2.
+- `--cmdline TEXT`: `CommandLine` contains TEXT, case-insensitive. Repeat the flag to match any of several texts (e.g. `--cmdline encoded --cmdline=-enc`). For a TEXT that starts with `-`, write `--cmdline=-enc`; argparse otherwise treats it as an option and exits with code 2.
 
 ## Project goal
 
@@ -41,3 +41,14 @@ This is a Sysmon XML parser. The goal is to build a Python tool that extracts ke
 ## Output format
 
 JSON to stdout. One matching event prints a single object. Zero or several matches print an array, so `[]` means nothing matched.
+
+## Architecture decisions
+
+- **XML parsing with `xml.etree.ElementTree`.** Standard library only, so no install step. Namespaces are stripped from every tag right after parsing (`_strip_namespaces`), so lookups use plain names. This lets `<Event>` and `<Events>` roots work with or without the Windows event namespace.
+- **Root detection by name.** `<Event>` is one event, `<Events>` is a wrapper, and any other root raises an error. Don't add a guess-based fallback; an error is clearer than silently returning nothing.
+- **Fields read by the `Name` attribute** of `EventData/Data`, not by position, because Sysmon versions add and reorder fields. Missing fields become `null`.
+- **JSON output shape.** A single match prints an object; zero or several print an array. Keep this rule when changing output.
+- **Filters are ANDed across flags.** Within `--cmdline`, repeated values are ORed. `filter_records()` takes the flag values as arguments and skips a filter when its argument is `None`.
+- **`--image` matches the file name** of `Image` (via `ntpath.basename`), not the full path, so `powershell` finds PowerShell whatever its directory.
+- **Substring matching for `--cmdline`** is deliberately loose. It does not match PowerShell's `-e`/`-ec` abbreviations of `-EncodedCommand`.
+- **Exit codes:** 0 success; 1 for a missing file, parse error or unknown root; 2 for bad arguments (argparse).
