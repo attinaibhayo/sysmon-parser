@@ -10,7 +10,9 @@ The project is a single script, `parser.py`, at the repository root, with sample
 
 Run with Python 3 (standard library only):
 
-    python parser.py <path-to-sysmon-xml> [--image TEXT] [--user NAME] [--integrity LEVEL] [--cmdline TEXT ...] [--format {json,jsonl,csv}]
+    python parser.py <path-to-sysmon-xml> [--image TEXT] [--user NAME] [--integrity LEVEL] [--cmdline TEXT ...] [--format {json,jsonl,csv}] [--stats]
+
+With `--stats`, the output is a JSON summary of the matching events instead of the events: total count, unique processes (Image) and users with counts, and counts by IntegrityLevel. Filters apply first, and `--format` is ignored. This stats feature is for quick triage to understand what's in a file before deep analysis.
 
 Input can be a single `<Event>` document or an `<Events>` wrapper of several events, with or without the Windows event namespace. `samples/event1.xml`, `event2.xml` and `event3.xml` are single events, and `samples/multi_events.xml` is a wrapper of three.
 

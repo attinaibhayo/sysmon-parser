@@ -17,6 +17,12 @@ any of the given texts is found. For a text that starts with '-', use the
 --format selects the output: json (default) prints one JSON array of matching
 events; jsonl prints one JSON object per line; csv prints a header row and one
 row per event.
+
+--stats prints a JSON summary of the matching events instead of the events:
+total count, unique processes and users with counts, and counts by
+IntegrityLevel. Filters apply before the summary. --format is ignored with
+--stats. This is for quick triage, to understand what's in a file before deep
+analysis.
 """
 
 import argparse
@@ -25,6 +31,7 @@ import json
 import ntpath
 import sys
 import xml.etree.ElementTree as ET
+from collections import Counter
 
 EVENT_DATA_FIELDS = [
     "UtcTime",
@@ -163,7 +170,37 @@ def build_arg_parser():
         help="output format: json (array, default), jsonl (one object per line), "
         "or csv (header row plus one row per event)",
     )
+    parser.add_argument(
+        "--stats",
+        action="store_true",
+        help="print a JSON summary (total, unique processes and users, counts by "
+        "IntegrityLevel) instead of the events; --format is ignored",
+    )
     return parser
+
+
+def compute_stats(records):
+    """Summarise records for triage.
+
+    Processes and users are counted by their Image and User values; events
+    with those fields missing are left out of those counts. Integrity levels
+    count every event, with missing levels under "(missing)".
+    """
+    images = Counter(r["Image"] for r in records if r["Image"])
+    users = Counter(r["User"] for r in records if r["User"])
+    levels = Counter(r["IntegrityLevel"] or "(missing)" for r in records)
+
+    known = [lvl for lvl in INTEGRITY_LEVELS if lvl in levels]
+    other = sorted(lvl for lvl in levels if lvl not in INTEGRITY_LEVELS)
+
+    return {
+        "total_events": len(records),
+        "unique_processes": len(images),
+        "processes": dict(images.most_common()),
+        "unique_users": len(users),
+        "users": dict(users.most_common()),
+        "events_by_integrity_level": {lvl: levels[lvl] for lvl in known + other},
+    }
 
 
 def write_output(records, fmt, out):
@@ -198,7 +235,11 @@ def main(argv):
         integrity=args.integrity,
         cmdlines=args.cmdline,
     )
-    write_output(records, args.format, sys.stdout)
+    if args.stats:
+        json.dump(compute_stats(records), sys.stdout, indent=2)
+        sys.stdout.write("\n")
+    else:
+        write_output(records, args.format, sys.stdout)
     return 0
 
 

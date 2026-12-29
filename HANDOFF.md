@@ -24,7 +24,7 @@ Supporting files:
 Requires Python 3. No third-party packages.
 
 ```
-python parser.py <path-to-sysmon-xml> [--image TEXT] [--user NAME] [--integrity LEVEL] [--cmdline TEXT ...] [--format {json,jsonl,csv}]
+python parser.py <path-to-sysmon-xml> [--image TEXT] [--user NAME] [--integrity LEVEL] [--cmdline TEXT ...] [--format {json,jsonl,csv}] [--stats]
 ```
 
 Examples:
@@ -38,6 +38,7 @@ python parser.py samples/multi_events.xml --cmdline=-enc
 python parser.py samples/multi_events.xml --cmdline encoded --cmdline=-enc
 python parser.py samples/multi_events.xml --format jsonl
 python parser.py samples/multi_events.xml --format csv > events.csv
+python parser.py samples/multi_events.xml --stats
 ```
 
 Filters:
